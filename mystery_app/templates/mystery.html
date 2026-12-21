@@ -1,0 +1,227 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>₹1 Mystery Drop — Auto Blast</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #251b54, #090b14 70%);
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      position: relative;
+      z-index: 2;
+    }
+    .box {
+      font-size: 64px;
+      margin: 10px 0 16px;
+      display: inline-block;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      border: 0;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(90deg, #ff512f, #dd2476);
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    #status {
+      margin-top: 14px;
+      min-height: 24px;
+      color: #ffd166;
+      font-size: 14px;
+    }
+    #reveal {
+      display: none;
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      animation: pop 0.35s ease-out;
+    }
+    @keyframes pop {
+      from { transform: scale(0.5); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .share-btn {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #25d366;
+      color: #09110c;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="blastCanvas"></canvas>
+
+  <div class="card">
+    <div class="box" id="giftBox">🎁</div>
+    <h2>₹1 Mystery Drop</h2>
+    <p>Pay ₹1 via Razorpay — payment confirm ayina ventane automatic ga blast avtundi!</p>
+    <button id="payBtn">Pay ₹1 & Unlock</button>
+    <div id="status"></div>
+
+    <div id="reveal">
+      <h3>💥 BOOM!</h3>
+      <p id="revealMsg"><strong>Thank you! Better luck next time 😅</strong></p>
+      <a id="waShare" class="share-btn" target="_blank" rel="noopener">Share on WhatsApp</a>
+    </div>
+  </div>
+
+  <script>
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+      return "";
+    }
+
+    const canvas = document.getElementById("blastCanvas");
+    const ctx = canvas.getContext("2d");
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function launchBlast() {
+      const colors = ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#ff924c", "#ffffff"];
+      const particles = Array.from({ length: 160 }, () => ({
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 18,
+        vy: (Math.random() - 0.85) * 18,
+        size: Math.random() * 8 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 100
+      }));
+
+      (function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.38;
+          p.life -= 1;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        });
+        if (particles.some((p) => p.life > 0)) requestAnimationFrame(frame);
+      })();
+    }
+
+    const messages = [
+      "Thank you! Better luck next time 😅",
+      "₹1 gone! Suspense matram 100% 💥",
+      "Oops! Next drop lo try cheyandi 🍀",
+      "Donation accepted! Better luck next time 😂"
+    ];
+
+    let pollInterval = null;
+    let triggered = false;
+
+    function triggerAutoBlast() {
+      if (triggered) return;
+      triggered = true;
+      clearInterval(pollInterval);
+
+      document.getElementById("status").innerText = "";
+      document.getElementById("giftBox").innerText = "💥";
+
+      const pick = messages[Math.floor(Math.random() * messages.length)];
+      document.getElementById("revealMsg").innerHTML = `<strong>${pick}</strong>`;
+
+      const shareText = encodeURIComponent(
+        `Nenu ₹1 Mystery Drop try chesa: "${pick}" 😂 Meeru kuda try cheyandi: ${window.location.href}`
+      );
+      document.getElementById("waShare").href = `https://wa.me/?text=${shareText}`;
+      document.getElementById("reveal").style.display = "block";
+      launchBlast();
+    }
+
+    document.getElementById("payBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("payBtn");
+      const status = document.getElementById("status");
+      btn.disabled = true;
+      status.innerText = "Creating ₹1 order...";
+
+      const res = await fetch("/api/create-order/", {
+        method: "POST",
+        headers: { "X-CSRFToken": getCookie("csrftoken") }
+      });
+      const order = await res.json();
+
+      const options = {
+        key: "{{ razorpay_key_id }}",
+        amount: order.amount,
+        currency: order.currency,
+        name: "₹1 Mystery Drop",
+        description: "Auto-blast fun experiment",
+        order_id: order.order_id,
+        handler: function () {
+          status.innerText = "Payment received — waiting for webhook auto-blast...";
+        },
+        modal: {
+          ondismiss: function () {
+            if (!triggered) {
+              btn.disabled = false;
+              status.innerText = "Payment cancelled.";
+            }
+          }
+        }
+      };
+
+      const rzp = new Razorpay(options);
+      rzp.open();
+
+      pollInterval = setInterval(async () => {
+        try {
+          const sRes = await fetch(`/api/check-status/${order.order_id}/`);
+          const sData = await sRes.json();
+          if (sData.is_paid) {
+            triggerAutoBlast();
+          }
+        } catch (e) {}
+      }, 2000);
+    });
+  </script>
+</body>
+</html>
