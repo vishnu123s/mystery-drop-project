@@ -23,10 +23,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-0pp=3zv%$11%4t8l(8g974+t4j%8%@z178&36ac$pm%&h!hg!9'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+import os
 
-ALLOWED_HOSTS = []
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.getenv("ALLOWED_HOSTS", ".onrender.com,localhost,127.0.0.1").split(",")
+    if h.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    u.strip()
+    for u in os.getenv("CSRF_TRUSTED_ORIGINS", "https://mystery-drop-project.onrender.com").split(",")
+    if u.strip()
+]
 
 # Application definition
 
